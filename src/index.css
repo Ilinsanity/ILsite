@@ -24,6 +24,94 @@
   --font-rodin: "FOT-Rodin Pro EB", sans-serif;
   --font-skip: "FOT-Skip Std B", sans-serif;
 }
+/* Persona 3 Reload-style section effects (see components/p3ui.tsx) */
+[data-animate="true"] .p3-enter,
+[data-animate="true"] .p3-seg {
+  opacity: 0;
+}
+[data-animate="true"] .p3-seg {
+  opacity: 1;
+  transform: scaleX(0);
+}
+
+@keyframes p3-flip {
+  from {
+    transform: perspective(1000px) rotateY(-75deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(1000px) rotateY(0deg);
+    opacity: 1;
+  }
+}
+.p3-flip {
+  animation: p3-flip 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  transform-origin: left center;
+}
+
+@keyframes p3-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-55vh) translateX(14px);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-110vh) translateX(0);
+    opacity: 0;
+  }
+}
+.p3-bubble {
+  animation: p3-rise linear infinite both;
+}
+
+/* Now Playing: equalizer bars and fade-in when the track loads */
+@keyframes p3-eq {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+.p3-eq {
+  animation: p3-eq 0.8s ease-in-out infinite;
+  height: 30%;
+}
+@keyframes p3-fade {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.p3-fade {
+  animation: p3-fade 400ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3-eq,
+  .p3-fade,
+  .p3-bubble,
+  .p3-flip {
+    animation: none;
+  }
+  .p3-bubble {
+    display: none;
+  }
+}
+
 /* Custom styles for smooth scrolling 211a1d*/
 #smooth-wrapper {
   overflow: hidden;

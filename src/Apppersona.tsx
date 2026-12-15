@@ -1,9 +1,12 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { animate } from "animejs";
 import P3menu from "./components/p3menu.tsx";
 import About from "./components/about.tsx";
 import Work from "./components/work.tsx";
 import Projects from "./components/projects.tsx";
+import Contact from "./components/contact.tsx";
+import { Backdrop, KeyHints, SoundToggle } from "./components/p3ui.tsx";
+import { playSfx } from "./sfx.ts";
 
 type Page = "about" | "work" | "projects" | "contact";
 
@@ -38,10 +41,12 @@ function Appprev() {
   const menuHasAnimatedRef = useRef(false);
 
   const transitionTo = useCallback(
-    (toPage: Page | null, e?: React.MouseEvent) => {
+    // e: where the reveal starts (a click event, or any point); centre if omitted.
+    (toPage: Page | null, e?: { clientX: number; clientY: number }) => {
       if (isAnimating.current || !containerRef.current) return;
       if (toPage === activePage) return;
       isAnimating.current = true;
+      playSfx(toPage === null ? "back" : "confirm");
 
       const rect = containerRef.current.getBoundingClientRect();
       const originX = e ? e.clientX - rect.left : rect.width / 2;
@@ -116,7 +121,19 @@ function Appprev() {
     [activePage],
   );
 
-  const renderContent = (page: Page | null) => {
+  // Esc goes back to the menu from any section.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && activePage !== null) transitionTo(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activePage, transitionTo]);
+
+  // animateIn: true when the page is the incoming layer of a transition.
+  // The page remounts as the base layer once the reveal finishes, and
+  // shouldn't replay its entrance then.
+  const renderContent = (page: Page | null, animateIn = false) => {
     if (page === null) {
       return (
         <div className="h-full">
@@ -133,29 +150,27 @@ function Appprev() {
     }
 
     return (
-      <div className="relative h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-4 md:p-8">
-        <button
-          type="button"
-          onClick={(e) => transitionTo(null, e)}
-          className="absolute top-4 left-4 md:top-6 md:left-6 rounded border border-white/60 px-4 py-2 text-white font-rodin uppercase tracking-wide hover:bg-white hover:text-[#000BB5] transition-colors"
-        >
-          Return To Menu
-        </button>
-
-        <div className="h-full flex items-center justify-center pt-16 md:pt-20">
-          {page === "about" && <About />}
-          {page === "work" && <Work />}
-          {page === "projects" && <Projects />}
-          {page === "contact" && (
-            <h1 className="text-white font-rodin text-4xl">Contact</h1>
-          )}
+      <div className="relative h-full">
+        <Backdrop />
+        <div className="relative h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-6 pb-10 pt-20 sm:pt-10 md:px-12 md:py-14">
+          <div className="min-h-full flex items-center">
+            {page === "about" && <About animateIn={animateIn} />}
+            {page === "work" && <Work animateIn={animateIn} />}
+            {page === "projects" && <Projects animateIn={animateIn} />}
+            {page === "contact" && <Contact animateIn={animateIn} />}
+          </div>
         </div>
+        <KeyHints
+          onBack={(e) => transitionTo(null, e)}
+          showNav={page !== "about"}
+        />
       </div>
     );
   };
 
   return (
     <div className="w-full h-screen bg-[#000BB5] overflow-hidden">
+      <SoundToggle />
       <div ref={containerRef} className="relative h-full w-full">
         {/* base layer: whatever is currently active */}
         <div
@@ -192,7 +207,7 @@ function Appprev() {
                 clipPath: `circle(0px at ${origin.x}px ${origin.y}px)`,
               }}
             >
-              {renderContent(transition.target)}
+              {renderContent(transition.target, true)}
             </div>
           </>
         )}
