@@ -15,7 +15,7 @@ function About() {
     <div className="about bg-[#000BB5] w-full h-full flex items-center justify-center">
       <div className=""></div>
       <div className="flex flex-col items-center">
-        <h1 className="text-hey text-6xl font-rodin text-primary">
+        <h1 className="text-hey text-6xl font-skip text-primary">
           Hey, I'm Issac Lin
         </h1>
         <img

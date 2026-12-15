@@ -6,9 +6,17 @@ type Page = "about" | "work" | "projects" | "contact";
 function P3Menu({
   onNavigate,
   activePage,
+  playEntranceAnimation,
+  onEntranceAnimationStart,
 }: {
-  onNavigate: (page: Page) => void;
+  onNavigate: (page: Page, e?: React.MouseEvent) => void;
   activePage: Page | null;
+  // Whether the menu-items-sliding-in animation should run on this mount.
+  // Defaults to true so the menu still animates if a caller doesn't pass it.
+  playEntranceAnimation?: boolean;
+  // Called right before the entrance animation is kicked off, so a parent
+  // can remember it's already played and skip it on future mounts.
+  onEntranceAnimationStart?: () => void;
 }) {
   const activeAnims = useRef<Map<Element, ReturnType<typeof animate>>>(
     new Map(),
@@ -44,20 +52,25 @@ function P3Menu({
 
   useEffect(() => {
     const SPLIT_DURATION = 700;
-    const slideAnim = animate(".menubutt", {
-      opacity: [0, 1],
-      translateX: (el: Element, i: number) => {
-        const dirs = [-200, 200, 0, 0];
-        return [dirs[Math.floor(Math.random() * dirs.length)], 0];
-      },
-      translateY: (el: Element, i: number) => {
-        const dirs = [-200, 200, 0, 0];
-        return [dirs[Math.floor(Math.random() * dirs.length)], 0];
-      },
-      duration: 200,
-      ease: "inBack(1.7)",
-      delay: (el: Element, i: number) => 250 + i * 150,
-    });
+
+    let slideAnim: ReturnType<typeof animate> | undefined;
+    if (playEntranceAnimation ?? true) {
+      onEntranceAnimationStart?.();
+      slideAnim = animate(".menubutt", {
+        opacity: [0, 1],
+        translateX: (el: Element, i: number) => {
+          const dirs = [-200, 200, 0, 0];
+          return [dirs[Math.floor(Math.random() * dirs.length)], 0];
+        },
+        translateY: (el: Element, i: number) => {
+          const dirs = [-200, 200, 0, 0];
+          return [dirs[Math.floor(Math.random() * dirs.length)], 0];
+        },
+        duration: 200,
+        ease: "inBack(1.7)",
+        delay: (el: Element, i: number) => 250 + i * 150,
+      });
+    }
     //
     // TRIANGLE SYNC ANIMATION
     //
@@ -75,8 +88,9 @@ function P3Menu({
 
     return () => {
       syncAnim.cancel();
-      slideAnim.cancel();
+      slideAnim?.cancel();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeClass = (page: Page) =>
@@ -113,7 +127,7 @@ function P3Menu({
             style={{
               transform: "rotate(-4deg) translateX(clamp(20px,3vw,80px))",
             }}
-            onClick={() => onNavigate("about")}
+            onClick={(e) => onNavigate("about", e)}
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
           >
@@ -152,7 +166,7 @@ function P3Menu({
             style={{
               transform: "rotate(7deg) translateX(clamp(-8px,-1.5vw,-20px))",
             }}
-            onClick={() => onNavigate("work")}
+            onClick={(e) => onNavigate("work", e)}
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
           >
@@ -191,7 +205,7 @@ function P3Menu({
             style={{
               transform: "rotate(2deg) translateX(clamp(-8px,-1.5vw,-20px))",
             }}
-            onClick={() => onNavigate("projects")}
+            onClick={(e) => onNavigate("projects", e)}
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
           >
@@ -235,7 +249,7 @@ function P3Menu({
             style={{
               transform: "rotate(-13deg) translateX(clamp(-27px,-3vw,-67px))",
             }}
-            onClick={() => onNavigate("contact")}
+            onClick={(e) => onNavigate("contact", e)}
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
           >
