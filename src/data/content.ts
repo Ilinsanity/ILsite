@@ -74,7 +74,7 @@ export const projects: Project[] = [
       "300+ user submissions through daily ranking challenges.",
     ],
     tags: ["Next.js", "React", "TypeScript", "Tailwind", "Supabase"],
-    links: [], // TODO: add the live / repo URL
+    links: [{ label: "Play", href: "https://reb.today" }],
   },
   {
     name: "Colour Blind",
@@ -86,26 +86,7 @@ export const projects: Project[] = [
       "Hooks and component architecture for state; responsive, accessible Tailwind UI.",
     ],
     tags: ["React", "JavaScript", "Firebase", "Tailwind"],
-    links: [], // TODO
-  },
-  {
-    name: "MySpotifyStats",
-    date: "Feb 2023",
-    summary: "A dashboard on the Spotify Web API showing your top tracks, top artists and what's playing now.",
-    points: [
-      "Parses API JSON into a structured, real-time view in React.",
-      "Responsive Tailwind UI that works across devices.",
-    ],
-    tags: ["React", "Spotify API", "Tailwind"],
-    links: [], // TODO
-  },
-  {
-    name: "ILsite",
-    summary:
-      "This portfolio. Built with React, Vite and Tailwind, with anime.js driving menus styled after Persona 3 Reload.",
-    points: [],
-    tags: ["React", "TypeScript", "Tailwind", "anime.js"],
-    links: [{ label: "GitHub", href: "https://github.com/Ilinsanity" }], // TODO: point at the repo itself
+    links: [{ label: "Play", href: "https://colourblind.netlify.app/" }],
   },
 ];
 
